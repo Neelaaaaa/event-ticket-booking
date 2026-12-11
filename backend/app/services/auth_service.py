@@ -1,8 +1,9 @@
-from app.core.exceptions import ConflictError
-from app.core.security import hash_password
+
+from app.core.exceptions import AuthenticationError, ConflictError
+from app.core.security import create_access_token, hash_password, verify_password
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
-from app.schemas.user import UserCreate
+from app.schemas.user import UserCreate, UserLogin
 
 
 class AuthService:
@@ -21,3 +22,12 @@ class AuthService:
             is_admin=False,  # nobody can make themselves admin by registering
         )
         return self.users.add(user)
+
+    def login(self, data: UserLogin) -> str:
+        user = self.users.get_by_email(data.email.lower())
+
+        # Same message for both cases so attackers can't guess which emails exist
+        if user is None or not verify_password(data.password, user.hashed_password):
+            raise AuthenticationError("Invalid email or password")
+
+        return create_access_token(user.id, user.is_admin)
