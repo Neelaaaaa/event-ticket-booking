@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
@@ -28,3 +29,11 @@ def book_tickets(
     service: BookingService = Depends(get_booking_service),
 ):
     return service.book(user, event_id, data.tickets)
+
+
+@router.get("/api/bookings/me", response_model=list[BookingOut])
+def my_bookings(
+    user: User = Depends(get_current_user),
+    service: BookingService = Depends(get_booking_service),
+):
+    return service.list_for_user(user)

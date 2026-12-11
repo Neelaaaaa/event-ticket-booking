@@ -1,3 +1,4 @@
+
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
@@ -18,3 +19,11 @@ class BookingRepository:
         self.db.refresh(booking)
         self.db.refresh(booking.event)
         return booking
+
+    def list_for_user(self, user_id: int) -> list[Booking]:
+        stmt = (
+            select(Booking)
+            .where(Booking.user_id == user_id)
+            .order_by(Booking.booked_at.desc(), Booking.id.desc())
+        )
+        return list(self.db.scalars(stmt))

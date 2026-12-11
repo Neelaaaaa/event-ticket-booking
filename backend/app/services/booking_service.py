@@ -1,3 +1,4 @@
+
 from app.core.exceptions import BadRequestError, NotFoundError, PermissionDeniedError
 from app.core.time import utc_now
 from app.models.booking import Booking, BookingStatus
@@ -32,3 +33,6 @@ class BookingService:
             status=BookingStatus.CONFIRMED,
         )
         return self.bookings.add(booking)
+
+    def list_for_user(self, user: User) -> list[Booking]:
+        return self.bookings.list_for_user(user.id)
