@@ -1,5 +1,7 @@
 
 from tests.helpers import create_event, days_from_now_iso, event_payload, insert_past_event
+from tests.helpers import book
+
 
 # ---------- Create ----------
 
@@ -68,6 +70,7 @@ def test_negative_seats_are_rejected(client, admin_headers):
     response = create_event(client, admin_headers, seats_available=-1)
 
     assert response.status_code == 422
+
 
 # ---------- List & search ----------
 
@@ -149,6 +152,7 @@ def test_search_never_returns_past_events(client, user_headers, db_session):
 
     assert response.json() == []
 
+
 # ---------- Update ----------
 
 
@@ -165,14 +169,16 @@ def test_admin_can_update_event(client, admin_headers):
     body = response.json()
     assert body["name"] == "Coldplay Encore"
     assert body["price"] == 3000
-    assert body["code"] == "EVT-001"  # untouched fields stay the same
+    assert body["code"] == "EVT-001"
 
 
 def test_update_to_an_existing_code_is_rejected(client, admin_headers):
     create_event(client, admin_headers, code="EVT-001")
     second_id = create_event(client, admin_headers, code="EVT-002").json()["id"]
 
-    response = client.put(f"/api/events/{second_id}", json={"code": "evt-001"}, headers=admin_headers)
+    response = client.put(
+        f"/api/events/{second_id}", json={"code": "evt-001"}, headers=admin_headers
+    )
 
     assert response.status_code == 409
     assert response.json()["detail"] == "Event code already exists"
@@ -246,7 +252,11 @@ def test_regular_user_cannot_delete_event(client, admin_headers, user_headers):
 def test_admin_can_add_seats(client, admin_headers):
     event_id = create_event(client, admin_headers, seats_available=100).json()["id"]
 
-    response = client.post(f"/api/events/{event_id}/add-seats", json={"seats": 50}, headers=admin_headers)
+    response = client.post(
+        f"/api/events/{event_id}/add-seats",
+        json={"seats": 50},
+        headers=admin_headers,
+    )
 
     assert response.status_code == 200
     assert response.json()["seats_available"] == 150
@@ -255,13 +265,19 @@ def test_admin_can_add_seats(client, admin_headers):
 def test_add_seats_must_be_at_least_one(client, admin_headers):
     event_id = create_event(client, admin_headers).json()["id"]
 
-    response = client.post(f"/api/events/{event_id}/add-seats", json={"seats": 0}, headers=admin_headers)
+    response = client.post(
+        f"/api/events/{event_id}/add-seats",
+        json={"seats": 0},
+        headers=admin_headers,
+    )
 
     assert response.status_code == 422
 
 
 def test_add_seats_to_unknown_event_returns_404(client, admin_headers):
-    response = client.post("/api/events/999/add-seats", json={"seats": 10}, headers=admin_headers)
+    response = client.post(
+        "/api/events/999/add-seats", json={"seats": 10}, headers=admin_headers
+    )
 
     assert response.status_code == 404
 
@@ -269,6 +285,37 @@ def test_add_seats_to_unknown_event_returns_404(client, admin_headers):
 def test_regular_user_cannot_add_seats(client, admin_headers, user_headers):
     event_id = create_event(client, admin_headers).json()["id"]
 
-    response = client.post(f"/api/events/{event_id}/add-seats", json={"seats": 10}, headers=user_headers)
+    response = client.post(
+        f"/api/events/{event_id}/add-seats", json={"seats": 10}, headers=user_headers
+    )
 
     assert response.status_code == 403
+
+
+# ---------- Deleting events that have bookings ----------
+
+
+def test_admin_cannot_delete_event_with_confirmed_bookings(client, admin_headers, user_headers):
+    event_id = create_event(client, admin_headers).json()["id"]
+    book(client, user_headers, event_id, 1)
+
+    response = client.delete(f"/api/events/{event_id}", headers=admin_headers)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Cannot delete an event that has confirmed bookings"
+
+
+def test_admin_can_delete_event_when_all_bookings_are_cancelled(
+    client, admin_headers, user_headers
+):
+    event_id = create_event(client, admin_headers).json()["id"]
+    booking_id = book(client, user_headers, event_id, 1).json()["id"]
+    cancel_response = client.post(
+        f"/api/bookings/{booking_id}/cancel", headers=user_headers
+    )
+    assert cancel_response.status_code == 200
+
+    response = client.delete(f"/api/events/{event_id}", headers=admin_headers)
+
+    assert response.status_code == 204
+    assert client.get("/api/bookings/me", headers=user_headers).json() == []
