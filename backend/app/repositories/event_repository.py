@@ -2,9 +2,11 @@
 from datetime import datetime
 from decimal import Decimal
 
+from sqlalchemy import delete as sql_delete
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from app.models.booking import Booking, BookingStatus
 from app.models.event import Event, EventCategory
 
 
@@ -64,7 +66,20 @@ class EventRepository:
         self.db.refresh(event)
         return event
 
+    def has_confirmed_bookings(self, event_id: int) -> bool:
+        stmt = (
+            select(Booking.id)
+            .where(
+                Booking.event_id == event_id,
+                Booking.status == BookingStatus.CONFIRMED,
+            )
+            .limit(1)
+        )
+        return self.db.scalar(stmt) is not None
+
     def delete(self, event: Event) -> None:
+        """Removes the event and its cancelled booking records together."""
+        self.db.execute(sql_delete(Booking).where(Booking.event_id == event.id))
         self.db.delete(event)
         self.db.commit()
 

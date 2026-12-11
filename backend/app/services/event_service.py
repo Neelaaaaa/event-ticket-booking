@@ -69,6 +69,10 @@ class EventService:
 
     def delete(self, event_id: int) -> None:
         event = self._get_or_raise(event_id)
+        if self.events.has_confirmed_bookings(event.id):
+            raise ConflictError(
+                "Cannot delete an event that has confirmed bookings"
+            )
         self.events.delete(event)
 
     def add_seats(self, event_id: int, seats: int) -> Event:
