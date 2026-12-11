@@ -25,3 +25,36 @@ class EventRepository:
         self.db.commit()
         self.db.refresh(event)
         return event
+
+    def list_upcoming(self, now: datetime) -> list[Event]:
+        stmt = select(Event).where(Event.starts_at > now).order_by(Event.starts_at)
+        return list(self.db.scalars(stmt))
+
+    def search(
+        self,
+        now: datetime,
+        name: str | None = None,
+        venue: str | None = None,
+        category: EventCategory | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+        min_price: Decimal | None = None,
+        max_price: Decimal | None = None,
+    ) -> list[Event]:
+        """Each filter is added only if it was given. Past events are never returned."""
+        stmt = select(Event).where(Event.starts_at > now)
+        if name:
+            stmt = stmt.where(Event.name.ilike(f"%{name}%"))
+        if venue:
+            stmt = stmt.where(Event.venue.ilike(f"%{venue}%"))
+        if category:
+            stmt = stmt.where(Event.category == category)
+        if date_from:
+            stmt = stmt.where(Event.starts_at >= date_from)
+        if date_to:
+            stmt = stmt.where(Event.starts_at <= date_to)
+        if min_price is not None:
+            stmt = stmt.where(Event.price >= min_price)
+        if max_price is not None:
+            stmt = stmt.where(Event.price <= max_price)
+        return list(self.db.scalars(stmt.order_by(Event.starts_at)))

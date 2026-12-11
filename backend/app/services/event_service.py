@@ -5,7 +5,7 @@ from app.core.exceptions import BadRequestError, ConflictError
 from app.core.time import to_utc_naive, utc_now
 from app.models.event import Event
 from app.repositories.event_repository import EventRepository
-from app.schemas.event import EventCreate
+from app.schemas.event import EventCreate, EventSearchParams
 
 
 def normalize_code(code: str) -> str:
@@ -33,6 +33,21 @@ class EventService:
             seats_available=data.seats_available,
         )
         return self.events.add(event)
+
+    def list_upcoming(self) -> list[Event]:
+        return self.events.list_upcoming(now=utc_now())
+
+    def search(self, filters: EventSearchParams) -> list[Event]:
+        return self.events.search(
+            now=utc_now(),
+            name=filters.name,
+            venue=filters.venue,
+            category=filters.category,
+            date_from=to_utc_naive(filters.date_from) if filters.date_from else None,
+            date_to=to_utc_naive(filters.date_to) if filters.date_to else None,
+            min_price=filters.min_price,
+            max_price=filters.max_price,
+        )
 
     # ---------- private helpers ----------
 

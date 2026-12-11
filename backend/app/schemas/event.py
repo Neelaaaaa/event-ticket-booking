@@ -40,3 +40,14 @@ class EventOut(BaseModel):
     def mark_as_utc(cls, value: datetime) -> datetime:
         """The DB stores UTC without a timezone label; add it so the frontend reads it correctly."""
         return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+
+class EventSearchParams(BaseModel):
+    """Filters for GET /api/events/search. Every filter is optional."""
+
+    name: str | None = None
+    venue: str | None = None
+    category: EventCategory | None = None
+    date_from: datetime | None = None
+    date_to: datetime | None = None
+    min_price: Decimal | None = Field(default=None, ge=0)
+    max_price: Decimal | None = Field(default=None, ge=0)
