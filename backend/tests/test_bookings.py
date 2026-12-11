@@ -105,3 +105,45 @@ def test_last_seat_can_only_be_reserved_once(client, admin_headers, db_session):
     assert first_try is True
     assert second_try is False
     assert event.seats_available == 0
+# ---------- My bookings ----------
+
+
+def test_my_bookings_shows_only_my_bookings_newest_first(
+    client, admin_headers, user_headers, other_user_headers
+):
+    first_id = create_event(client, admin_headers, code="A").json()["id"]
+    second_id = create_event(client, admin_headers, code="B").json()["id"]
+    book(client, user_headers, first_id, 1)
+    book(client, user_headers, second_id, 2)
+    book(client, other_user_headers, first_id, 1)
+
+    response = client.get("/api/bookings/me", headers=user_headers)
+
+    assert response.status_code == 200
+    assert [b["event"]["code"] for b in response.json()] == ["B", "A"]
+
+
+def test_booking_keeps_the_price_from_booking_time(client, admin_headers, user_headers):
+    event_id = create_event(client, admin_headers, price=2500).json()["id"]
+    book(client, user_headers, event_id, 2)
+
+    client.put(f"/api/events/{event_id}", json={"price": 4000}, headers=admin_headers)
+    booking = client.get("/api/bookings/me", headers=user_headers).json()[0]
+
+    assert booking["total_price"] == 5000
+    assert booking["event"]["price"] == 4000
+
+
+def test_upcoming_confirmed_booking_can_be_cancelled(client, admin_headers, user_headers):
+    event_id = create_event(client, admin_headers).json()["id"]
+    book(client, user_headers, event_id, 1)
+
+    booking = client.get("/api/bookings/me", headers=user_headers).json()[0]
+
+    assert booking["can_cancel"] is True
+
+
+def test_my_bookings_requires_login(client):
+    response = client.get("/api/bookings/me")
+
+    assert response.status_code == 401
