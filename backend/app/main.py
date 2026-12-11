@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from app import models  # noqa: F401  (registers all tables)
 from app.core.exceptions import AppError
 from app.db.database import Base, engine
-from app.routers import auth
+from app.routers import auth, events
 
 
 @asynccontextmanager
@@ -26,6 +26,7 @@ async def handle_app_error(_: Request, exc: AppError):
 
 
 app.include_router(auth.router)
+app.include_router(events.router)
 
 
 @app.get("/api/health")
