@@ -1,4 +1,3 @@
-
 # Progress Tracker (for continuing in a new AI chat)
 
 ## Project
@@ -12,8 +11,8 @@ Incubyte TDD Kata: Event Ticket Booking System. Deadline: 13 Dec, 10 PM.
 - CI: GitHub Actions. Deploy: Render (backend), Vercel (frontend)
 
 ## Folder structure (backend/app)
-core = settings/security, db = connection, models = tables,
-schemas = request/response shapes, repositories = DB access,
+core = settings/security, db = connection, models = tables,  
+schemas = request/response shapes, repositories = DB access,  
 services = business rules, routers = API endpoints
 
 ## Rules I follow
@@ -28,9 +27,15 @@ services = business rules, routers = API endpoints
 - [x] User login with JWT access token
 - [x] Events CRUD + admin check + unique event code
 - [x] Search events
+- [x] Ticket booking with atomic seat reservation and last-seat race protection
+- [x] My bookings (logged-in user's bookings)
+- [x] Cancel bookings and return seats safely
+- [x] Prevent deleting events with confirmed bookings
+- [x] Delete events when all bookings are cancelled
+- [x] Admin creation/promotion script
+- [x] Backend tests: 63 passed, 1 warning
 
 ## Next
-- [ ] Booking + all rules (incl. last-seat race condition)
-- [ ] My bookings + cancel
 - [ ] Frontend
-- [ ] CI, deploy, README, screenshots, test report, prompts export
+- [ ] CI and deployment
+- [ ] README, screenshots, test report, prompts export
