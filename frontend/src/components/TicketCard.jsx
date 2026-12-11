@@ -44,7 +44,7 @@ export default function TicketCard({ event, onBook, children }) {
             type="button"
             onClick={() => onBook(event)}
             disabled={!canBook}
-            className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-white transition hover:bg-gold-dark disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
+            className="whitespace-nowrap rounded-lg bg-gold px-3 py-2 text-sm font-semibold text-white transition hover:bg-gold-dark disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
           >
             {BUTTON_LABEL[status]}
           </button>
