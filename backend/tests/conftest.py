@@ -62,3 +62,9 @@ def user_headers(client, db_session):
 @pytest.fixture
 def admin_headers(client, db_session):
     return _create_user_and_login(client, db_session, "admin@testmail.com", is_admin=True)
+
+@pytest.fixture
+def other_user_headers(client, db_session):
+    return _create_user_and_login(
+        client, db_session, "other@testmail.com", is_admin=False
+    )

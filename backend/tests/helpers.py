@@ -44,3 +44,15 @@ def insert_past_event(db_session, code: str = "PAST-001", name: str = "Old Show"
     db_session.commit()
     db_session.refresh(event)
     return event
+
+def book(client, headers, event_id: int, tickets):
+    return client.post(
+        f"/api/events/{event_id}/book",
+        json={"tickets": tickets},
+        headers=headers,
+    )
+
+
+def seats_left(client, headers, event_id: int) -> int:
+    events = client.get("/api/events", headers=headers).json()
+    return next(e["seats_available"] for e in events if e["id"] == event_id)
