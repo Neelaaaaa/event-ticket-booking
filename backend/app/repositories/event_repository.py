@@ -58,3 +58,24 @@ class EventRepository:
         if max_price is not None:
             stmt = stmt.where(Event.price <= max_price)
         return list(self.db.scalars(stmt.order_by(Event.starts_at)))
+
+    def save(self, event: Event) -> Event:
+        self.db.commit()
+        self.db.refresh(event)
+        return event
+
+    def delete(self, event: Event) -> None:
+        self.db.delete(event)
+        self.db.commit()
+
+    def add_seats(self, event_id: int, seats: int) -> Event:
+        """Adds seats in ONE database statement to avoid losing simultaneous updates."""
+        self.db.execute(
+            update(Event)
+            .where(Event.id == event_id)
+            .values(seats_available=Event.seats_available + seats)
+        )
+        self.db.commit()
+        event = self.get(event_id)
+        self.db.refresh(event)
+        return event

@@ -8,7 +8,13 @@ from app.db.database import get_db
 from app.models.user import User
 from app.repositories.event_repository import EventRepository
 from app.routers.deps import get_current_user, require_admin
-from app.schemas.event import EventCreate, EventOut, EventSearchParams
+from app.schemas.event import (
+    EventCreate,
+    EventOut,
+    EventSearchParams,
+    EventUpdate,
+    SeatsAdd,
+)
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -42,3 +48,32 @@ def create_event(
     service: EventService = Depends(get_event_service),
 ):
     return service.create(data)
+
+
+@router.put("/{event_id}", response_model=EventOut)
+def update_event(
+    event_id: int,
+    data: EventUpdate,
+    _: User = Depends(require_admin),
+    service: EventService = Depends(get_event_service),
+):
+    return service.update(event_id, data)
+
+
+@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_event(
+    event_id: int,
+    _: User = Depends(require_admin),
+    service: EventService = Depends(get_event_service),
+) -> None:
+    service.delete(event_id)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventOut)
+def add_seats(
+    event_id: int,
+    data: SeatsAdd,
+    _: User = Depends(require_admin),
+    service: EventService = Depends(get_event_service),
+):
+    return service.add_seats(event_id, data.seats)

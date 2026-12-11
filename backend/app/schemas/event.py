@@ -51,3 +51,18 @@ class EventSearchParams(BaseModel):
     date_to: datetime | None = None
     min_price: Decimal | None = Field(default=None, ge=0)
     max_price: Decimal | None = Field(default=None, ge=0)
+
+class EventUpdate(BaseModel):
+    """Every field is optional: only the fields you send get changed."""
+
+    code: str | None = Field(default=None, min_length=1, max_length=30)
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    venue: str | None = Field(default=None, min_length=1, max_length=200)
+    category: EventCategory | None = None
+    starts_at: datetime | None = None
+    price: MoneyIn | None = None
+    seats_available: int | None = Field(default=None, ge=0)
+
+
+class SeatsAdd(BaseModel):
+    seats: int = Field(ge=1)
