@@ -1,6 +1,31 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
 
-app = FastAPI(title="Event Ticket Booking API")
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from app import models  # noqa: F401  (registers all tables)
+from app.core.exceptions import AppError
+from app.db.database import Base, engine
+from app.routers import auth
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Create tables when the server starts (if they don't exist yet)
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
+
+
+@app.exception_handler(AppError)
+async def handle_app_error(_: Request, exc: AppError):
+    """Turns our custom service errors into clean JSON responses."""
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
+
+
+app.include_router(auth.router)
 
 
 @app.get("/api/health")
