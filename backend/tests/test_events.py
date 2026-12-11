@@ -68,3 +68,83 @@ def test_negative_seats_are_rejected(client, admin_headers):
     response = create_event(client, admin_headers, seats_available=-1)
 
     assert response.status_code == 422
+
+# ---------- List & search ----------
+
+
+def test_list_shows_only_upcoming_events_sorted_by_date(client, admin_headers, user_headers, db_session):
+    create_event(client, admin_headers, code="LATER", starts_at=days_from_now_iso(20))
+    create_event(client, admin_headers, code="SOONER", starts_at=days_from_now_iso(5))
+    insert_past_event(db_session, code="PAST")
+
+    response = client.get("/api/events", headers=user_headers)
+
+    assert response.status_code == 200
+    assert [e["code"] for e in response.json()] == ["SOONER", "LATER"]
+
+
+def test_list_events_requires_login(client):
+    response = client.get("/api/events")
+
+    assert response.status_code == 401
+
+
+def search(client, headers, **params):
+    return client.get("/api/events/search", params=params, headers=headers)
+
+
+def test_search_by_name_is_partial_and_case_insensitive(client, admin_headers, user_headers):
+    create_event(client, admin_headers, code="A", name="Coldplay Live")
+    create_event(client, admin_headers, code="B", name="Tech Summit")
+
+    response = search(client, user_headers, name="coldplay")
+
+    assert [e["code"] for e in response.json()] == ["A"]
+
+
+def test_search_by_venue(client, admin_headers, user_headers):
+    create_event(client, admin_headers, code="A", venue="Bangalore Palace")
+    create_event(client, admin_headers, code="B", venue="Chinnaswamy Stadium")
+
+    response = search(client, user_headers, venue="stadium")
+
+    assert [e["code"] for e in response.json()] == ["B"]
+
+
+def test_search_by_category(client, admin_headers, user_headers):
+    create_event(client, admin_headers, code="A", category="concert")
+    create_event(client, admin_headers, code="B", category="sports")
+
+    response = search(client, user_headers, category="sports")
+
+    assert [e["code"] for e in response.json()] == ["B"]
+
+
+def test_search_by_price_range(client, admin_headers, user_headers):
+    create_event(client, admin_headers, code="CHEAP", price=500)
+    create_event(client, admin_headers, code="MID", price=2500)
+    create_event(client, admin_headers, code="COSTLY", price=5000)
+
+    response = search(client, user_headers, min_price=1000, max_price=3000)
+
+    assert [e["code"] for e in response.json()] == ["MID"]
+
+
+def test_search_by_date_range(client, admin_headers, user_headers):
+    create_event(client, admin_headers, code="EARLY", starts_at=days_from_now_iso(5))
+    create_event(client, admin_headers, code="MIDDLE", starts_at=days_from_now_iso(15))
+    create_event(client, admin_headers, code="LATE", starts_at=days_from_now_iso(30))
+
+    response = search(
+        client, user_headers, date_from=days_from_now_iso(10), date_to=days_from_now_iso(20)
+    )
+
+    assert [e["code"] for e in response.json()] == ["MIDDLE"]
+
+
+def test_search_never_returns_past_events(client, user_headers, db_session):
+    insert_past_event(db_session, code="PAST", name="Coldplay Old Show")
+
+    response = search(client, user_headers, name="coldplay")
+
+    assert response.json() == []
