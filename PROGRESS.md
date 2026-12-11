@@ -23,10 +23,11 @@ services = business rules, routers = API endpoints
 
 ## Done
 - [x] Project setup
+- [x] Health check endpoint (first TDD cycle)
+- [x] User registration with password hashing
+- [x] User login with JWT access token
 
 ## Next
-- [ ] Health check endpoint (first TDD cycle)
-- [ ] Register + login (JWT)
 - [ ] Events CRUD + admin check + unique event code
 - [ ] Search events
 - [ ] Booking + all rules (incl. last-seat race condition)
