@@ -105,6 +105,8 @@ def test_last_seat_can_only_be_reserved_once(client, admin_headers, db_session):
     assert first_try is True
     assert second_try is False
     assert event.seats_available == 0
+
+
 # ---------- My bookings ----------
 
 
@@ -145,5 +147,82 @@ def test_upcoming_confirmed_booking_can_be_cancelled(client, admin_headers, user
 
 def test_my_bookings_requires_login(client):
     response = client.get("/api/bookings/me")
+
+    assert response.status_code == 401
+
+
+# ---------- Cancel ----------
+
+
+def cancel(client, headers, booking_id: int):
+    return client.post(f"/api/bookings/{booking_id}/cancel", headers=headers)
+
+
+def test_user_can_cancel_booking_and_seats_are_returned(client, admin_headers, user_headers):
+    event_id = create_event(client, admin_headers, seats_available=100).json()["id"]
+    booking_id = book(client, user_headers, event_id, 3).json()["id"]
+
+    response = cancel(client, user_headers, booking_id)
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "cancelled"
+    assert response.json()["can_cancel"] is False
+    assert seats_left(client, user_headers, event_id) == 100
+
+
+def test_booking_cannot_be_cancelled_twice(client, admin_headers, user_headers):
+    event_id = create_event(client, admin_headers, seats_available=100).json()["id"]
+    booking_id = book(client, user_headers, event_id, 3).json()["id"]
+    cancel(client, user_headers, booking_id)
+
+    response = cancel(client, user_headers, booking_id)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Booking is already cancelled"
+    assert seats_left(client, user_headers, event_id) == 100  # not 103
+
+
+def test_user_cannot_cancel_someone_elses_booking(
+    client, admin_headers, user_headers, other_user_headers
+):
+    event_id = create_event(client, admin_headers, seats_available=100).json()["id"]
+    booking_id = book(client, user_headers, event_id, 1).json()["id"]
+
+    response = cancel(client, other_user_headers, booking_id)
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == "You can only cancel your own bookings"
+    assert seats_left(client, user_headers, event_id) == 99
+
+
+def test_booking_cannot_be_cancelled_after_event_started(
+    client, admin_headers, user_headers, db_session
+):
+    event_id = create_event(client, admin_headers).json()["id"]
+    booking_id = book(client, user_headers, event_id, 1).json()["id"]
+
+    # Time-travel: move the event into the past directly in the DB
+    event = db_session.get(Event, event_id)
+    event.starts_at = utc_now() - timedelta(hours=1)
+    db_session.commit()
+
+    response = cancel(client, user_headers, booking_id)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Cannot cancel a booking after the event has started"
+    booking = client.get("/api/bookings/me", headers=user_headers).json()[0]
+    assert booking["status"] == "confirmed"
+    assert booking["can_cancel"] is False
+
+
+def test_cancel_unknown_booking_returns_404(client, user_headers):
+    response = cancel(client, user_headers, 999)
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Booking not found"
+
+
+def test_cancel_requires_login(client):
+    response = client.post("/api/bookings/1/cancel")
 
     assert response.status_code == 401
