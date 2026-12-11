@@ -1,0 +1,22 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
+@import "tailwindcss";
+
+/* Premium ticket theme: one place for all colours and fonts */
+@theme {
+  --color-ink: #14110f;
+  --color-ink-light: #1f1b18;
+  --color-ink-border: #3a332c;
+  --color-paper: #f5efe3;
+  --color-gold: #b8860b;
+  --color-gold-light: #c9b98f;
+  --color-gold-dark: #8a6a1f;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+}
