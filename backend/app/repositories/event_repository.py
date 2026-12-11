@@ -79,3 +79,17 @@ class EventRepository:
         event = self.get(event_id)
         self.db.refresh(event)
         return event
+
+    def try_reserve_seats(self, event_id: int, tickets: int) -> bool:
+        """Reserves seats only if enough are available, in one SQL statement.
+
+        If two people race for the last seat, the database lets only one win.
+        Does NOT commit: the booking service commits this with the booking.
+        """
+        result = self.db.execute(
+            update(Event)
+            .where(Event.id == event_id, Event.seats_available >= tickets)
+            .values(seats_available=Event.seats_available - tickets)
+            .execution_options(synchronize_session=False)
+        )
+        return result.rowcount == 1
