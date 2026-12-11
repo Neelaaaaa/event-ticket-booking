@@ -36,3 +36,20 @@ class BookingService:
 
     def list_for_user(self, user: User) -> list[Booking]:
         return self.bookings.list_for_user(user.id)
+
+    def cancel(self, user: User, booking_id: int) -> Booking:
+        booking = self.bookings.get(booking_id)
+        if booking is None:
+            raise NotFoundError("Booking not found")
+        if booking.user_id != user.id:
+            raise PermissionDeniedError("You can only cancel your own bookings")
+        if booking.status == BookingStatus.CANCELLED:
+            raise BadRequestError("Booking is already cancelled")
+        if booking.event.starts_at <= utc_now():
+            raise BadRequestError("Cannot cancel a booking after the event has started")
+
+        # Atomic flip: protects against two cancel requests arriving together
+        if not self.bookings.mark_cancelled(booking.id):
+            raise BadRequestError("Booking is already cancelled")
+        self.events.release_seats(booking.event_id, booking.tickets)
+        return self.bookings.save(booking)  # one commit for both changes

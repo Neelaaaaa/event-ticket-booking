@@ -27,3 +27,27 @@ class BookingRepository:
             .order_by(Booking.booked_at.desc(), Booking.id.desc())
         )
         return list(self.db.scalars(stmt))
+
+    def get(self, booking_id: int) -> Booking | None:
+        return self.db.get(Booking, booking_id)
+
+    def mark_cancelled(self, booking_id: int) -> bool:
+        """Flips confirmed -> cancelled in one statement. Returns False if it was
+        already cancelled, so two cancel clicks at once can't return seats twice.
+        Does NOT commit."""
+        result = self.db.execute(
+            update(Booking)
+            .where(
+                Booking.id == booking_id,
+                Booking.status == BookingStatus.CONFIRMED,
+            )
+            .values(status=BookingStatus.CANCELLED)
+            .execution_options(synchronize_session=False)
+        )
+        return result.rowcount == 1
+
+    def save(self, booking: Booking) -> Booking:
+        self.db.commit()
+        self.db.refresh(booking)
+        self.db.refresh(booking.event)
+        return booking

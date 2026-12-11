@@ -93,3 +93,12 @@ class EventRepository:
             .execution_options(synchronize_session=False)
         )
         return result.rowcount == 1
+
+    def release_seats(self, event_id: int, tickets: int) -> None:
+        """Gives seats back in one SQL statement. Does NOT commit (the caller does)."""
+        self.db.execute(
+            update(Event)
+            .where(Event.id == event_id)
+            .values(seats_available=Event.seats_available + tickets)
+            .execution_options(synchronize_session=False)
+        )
