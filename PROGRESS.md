@@ -26,10 +26,10 @@ services = business rules, routers = API endpoints
 - [x] Health check endpoint (first TDD cycle)
 - [x] User registration with password hashing
 - [x] User login with JWT access token
+- [x] Events CRUD + admin check + unique event code
+- [x] Search events
 
 ## Next
-- [ ] Events CRUD + admin check + unique event code
-- [ ] Search events
 - [ ] Booking + all rules (incl. last-seat race condition)
 - [ ] My bookings + cancel
 - [ ] Frontend
