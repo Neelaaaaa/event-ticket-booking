@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401  (registers all tables)
+from app.core.bootstrap import seed_admin_from_settings
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.db.database import Base, engine
@@ -16,6 +17,10 @@ from app.routers import auth, bookings, events
 async def lifespan(_: FastAPI):
     # Create tables when the server starts (if they don't exist yet)
     Base.metadata.create_all(bind=engine)
+
+    # Create or promote the admin account if ADMIN_EMAIL / ADMIN_PASSWORD are set
+    seed_admin_from_settings()
+
     yield
 
 

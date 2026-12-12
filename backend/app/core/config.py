@@ -1,3 +1,4 @@
+
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -10,6 +11,11 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     cors_origins: list[str] = ["http://localhost:5173"]
+
+    # Optional: if both are set, this admin account is created or promoted at startup
+    admin_email: str | None = None
+    admin_password: str | None = None
+    admin_name: str = "Admin"
 
     model_config = SettingsConfigDict(env_file=".env")
 

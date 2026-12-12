@@ -31,3 +31,25 @@ class AuthService:
             raise AuthenticationError("Invalid email or password")
 
         return create_access_token(user.id, user.is_admin)
+
+    def ensure_admin(self, email: str, password: str, name: str = "Admin") -> User:
+        """Creates an admin, or promotes an existing user to admin.
+        An existing user's password is never changed."""
+        email = email.lower()
+        user = self.users.get_by_email(email)
+
+        if user is None:
+            return self.users.add(
+                User(
+                    name=name,
+                    email=email,
+                    hashed_password=hash_password(password),
+                    is_admin=True,
+                )
+            )
+
+        if not user.is_admin:
+            user.is_admin = True
+            user = self.users.add(user)
+
+        return user
