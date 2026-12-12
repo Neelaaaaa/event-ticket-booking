@@ -2,6 +2,7 @@
 
 Full conversation:
 
-- https://claude.ai/chat/9ccadd7b-0a5b-48c8-86b3-f9cd8d41ac98
+https://claude.ai/share/2e8dca27-0b0b-46be-a6bd-7f9bb522128b
 
 The conversation history is provided through the original shared conversation.
+
