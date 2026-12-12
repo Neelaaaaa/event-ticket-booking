@@ -8,7 +8,7 @@ EventHub is a full-stack ticket booking app I built for the Incubyte TDD kata. Y
 |---|---|
 | **Live app** | https://event-ticket-booking-amber.vercel.app |
 | **API docs (Swagger)** | https://event-ticket-booking-api-zv4d.onrender.com/docs |
-| **Demo user login** | `demo@eventhub.com` / `demo123` (or register your own account) |
+| **Demo user login** | `demo@eventhub.com` / `9480672980` (or register your own account) |
 | **Admin login** | Shared privately in my submission message |
 
 > The API is on Render's free plan, so it goes to sleep when nobody is using it. If the first request takes up to a minute, that's why. After it wakes up, everything is fast.
