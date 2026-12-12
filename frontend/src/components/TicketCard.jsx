@@ -1,6 +1,7 @@
 
 import { EVENT_STATUS, getEventStatus } from "../utils/eventStatus";
 import { formatDate, formatPrice, formatTime } from "../utils/format";
+import StubNotches from "./StubNotches";
 
 const BUTTON_LABEL = {
   [EVENT_STATUS.AVAILABLE]: "Book",
@@ -31,8 +32,7 @@ export default function TicketCard({ event, onBook, children }) {
       </div>
 
       <div className="relative flex w-28 shrink-0 flex-col items-center justify-center gap-3 border-l-2 border-dashed border-gold-light p-3">
-        <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-ink" aria-hidden="true" />
-        <span className="absolute -bottom-3 -left-3 h-6 w-6 rounded-full bg-ink" aria-hidden="true" />
+        <StubNotches />
 
         <p className="text-center text-xs text-gold-dark">
           <span className="block font-display text-2xl font-bold text-ink">{event.seats_available}</span>

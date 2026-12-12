@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { bookingsApi } from "../api/bookings";
 import Toast from "../components/Toast";
+import StubNotches from "../components/StubNotches";
 import { Message } from "../components/ui";
 import { getErrorMessage } from "../utils/errors";
 import { formatDate, formatPrice, formatTime } from "../utils/format";
@@ -33,8 +34,7 @@ function BookingStub({ booking, onCancel }) {
       </div>
 
       <div className="relative flex w-32 shrink-0 flex-col items-center justify-center gap-1 border-l-2 border-dashed border-gold-light p-3 text-center">
-        <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-ink" aria-hidden="true" />
-        <span className="absolute -bottom-3 -left-3 h-6 w-6 rounded-full bg-ink" aria-hidden="true" />
+        <StubNotches />
         <p className="font-display text-3xl font-bold">{booking.tickets}</p>
         <p className="text-xs text-gold-dark">{booking.tickets === 1 ? "ticket" : "tickets"}</p>
         <p className="mt-1 text-sm font-semibold">{formatPrice(booking.total_price)}</p>
